@@ -1,0 +1,147 @@
+import CountryRegionNavigation from "@/components/features/packages/CountryRegionNavigation";
+import CountryPackagesSection from "@/components/packages/CountryPackagesSection";
+import PagesMeta from "@/components/packages/PagesMeta";
+import Accordions from "@/components/ui/accordion/Accordions";
+import AdvantagesCard from "@/components/ui/cards/AdvantagesCard";
+import CountryRegionsHero from "@/components/ui/heros/CountryRegionsHero";
+import AppInstall from "@/components/ui/sections/AppInstall";
+import FAQSection from "@/components/ui/sections/FAQsSection";
+import { accordionsData, globalFeatureData } from "@/constants/UIData";
+import { generateDynamicSeo } from "@workspace/core/helpers/generateDynamicSeo";
+import {
+  getGlobalPackages,
+  getMetaDataOfGlobal,
+} from "@workspace/core/services/packages/packages.services";
+
+export async function generateMetadata() {
+  const data = await getMetaDataOfGlobal();
+
+  const {
+    head_title,
+    meta_description,
+    meta_keywords,
+    image_url,
+    created_at,
+    updated_at,
+  } = data;
+
+  return generateDynamicSeo({
+    head_title,
+    meta_description,
+    meta_keywords,
+    url: `https://smartesim.com/global/`,
+    image: image_url || "https://smartesim.com/images/logo-1x1-new.png",
+    publishedTime: created_at || updated_at,
+    modifiedTime: created_at || updated_at,
+  });
+}
+
+async function Page() {
+  const getPackagesOfGlobalPromise = getGlobalPackages();
+  const getMetaDataOfGlobalPromise = getMetaDataOfGlobal();
+
+  const [packagesOfGlobal, metaDataOfGlobal] = await Promise.all([
+    getPackagesOfGlobalPromise,
+    getMetaDataOfGlobalPromise,
+  ]);
+
+  const { data: packages } = packagesOfGlobal;
+
+  const global = {
+    name: "Global",
+    banner: "/images/globalBanner.webp",
+    image_url: "/images/globalFlag.svg",
+  };
+
+  const {
+    name: globalName,
+    banner: globalImage,
+    image_url: globalFlag,
+  } = global;
+
+  const { page_description, page_technical_specs, page_features } =
+    metaDataOfGlobal;
+
+  const showMetaDataOfPages =
+    page_description && page_technical_specs && page_features;
+
+  const dataOnlyLinks = [
+    {
+      label: "Local eSIMs",
+      href: "/esim/",
+    },
+    {
+      label: "Regional eSIMs",
+      href: "/regional/",
+    },
+    {
+      label: "Global eSIMs",
+      href: "/global/",
+    },
+  ];
+
+  return (
+    <>
+      <CountryRegionsHero
+        heading="Search Your Next Destination"
+        description="Visiting a Country? Planning a Trip to the whole Region? Having a World Tour Dream Coming true? Buy an International eSIM to get connectivity freedom!"
+      />
+
+      <CountryRegionNavigation tabsLinks={dataOnlyLinks} />
+
+      <section className="container mt-16">
+        <CountryPackagesSection
+          packages={packages}
+          countryFlag={globalFlag}
+          countryImage={globalImage}
+          countryName={globalName}
+        />
+      </section>
+
+      {showMetaDataOfPages && (
+        <section className="container mt-16">
+          <PagesMeta
+            countryName={globalName}
+            description={page_description}
+            features={page_features}
+            technicalSpecs={page_technical_specs}
+          />
+        </section>
+      )}
+
+      {/* <section className="container grid xl:grid-cols-[35fr_65fr] gap-4 sm:grid-cols-1">
+        <div className="order-2 sm:order-1  p-12">
+          <WiderCoverage />
+        </div>
+        <div className="order-1 sm:order-2 p-10">
+          <PaymentMethods />
+          <div className="mt-5">
+            {packagesMetaResponse?.data.page_features && (
+              <PagesMeta packages={packagesMetaResponse} name={"Global"} />
+            )}
+          </div>
+        </div>
+      </section> */}
+
+      {/* advantages card  */}
+      <section className="container mt-16">
+        <h2 className="text-center font-montserrat text-h2-base font-600 md:text-h2-md xl:text-start xl:text-h2-xl">
+          Benefits & Features of Global eSIMs
+        </h2>
+        <div className="mt-16 grid gap-x-[4rem] gap-y-[4rem] md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+          {globalFeatureData.map((item, index) => (
+            <AdvantagesCard key={index} cardData={item} index={index} />
+          ))}
+        </div>
+      </section>
+
+      <AppInstall />
+
+      <FAQSection title="Frequently asked questions">
+        <Accordions accordions={accordionsData.globalPage} />
+      </FAQSection>
+    </>
+  );
+}
+
+export default Page;
